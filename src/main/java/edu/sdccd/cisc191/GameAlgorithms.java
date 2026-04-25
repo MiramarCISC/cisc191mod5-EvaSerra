@@ -45,7 +45,7 @@ public class GameAlgorithms {
         if (low > high) { //Checks if empty
             return -1;
         } else {
-            int middle = (low + high)/2;
+            int middle = low + (high - low) / 2; // avoids overflow in larger arrays
             if (target == sortedMatchIds[middle]){
                 return middle;
             } else if (target < sortedMatchIds[middle]){
@@ -100,6 +100,7 @@ public class GameAlgorithms {
         if (isOutOfBounds(map,startRow, startCol)) return 0; //Checks if in bounds
 
         if (map[startRow][startCol] != '.') return 0; //Checks if already visited or not walkable
+        // check bounds before this line to ensure both startRow or startCol were valid, might cause error
 
         map[startRow][startCol] = 'v'; //has been visited
         int count = 1;
@@ -129,7 +130,7 @@ public class GameAlgorithms {
             Deque<CellPosition> stack = new ArrayDeque<>(); //Creates stack
             pushNeighbor(stack, startRow, startCol); //Adds starting position to stack
 
-            while (!stack.isEmpty()) {
+            while (!stack.isEmpty()) /*** strength: using stack is good for large recursion on maps ***/ {
                     CellPosition current = stack.pop(); //removes current position from stack
                     int row = current.row();
                     int col = current.col();
@@ -177,8 +178,9 @@ public class GameAlgorithms {
             return true;
         } else {
             //Runs both sides of the bracket returns true if either of them contains it
-            return containsMatch(node.getLeft(), target) ||
-            containsMatch(node.getRight(), target);
+            // better to call helper directly
+            return containsMatchHelper(node.getLeft(), target) ||
+            containsMatchHelper(node.getRight(), target);
         }
     }
 
